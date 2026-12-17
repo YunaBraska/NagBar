@@ -7,7 +7,7 @@ title: NagBar
 
 A native macOS status-bar client for Nagios-compatible monitoring systems.
 
-[Documentation](documentation.html) | [Install](install.html) | [Source](https://github.com/YunaBraska/NagBar)
+[Documentation](documentation.html) | [Install](install.html) | [Privacy](privacy.html) | [Source](https://github.com/YunaBraska/NagBar)
 
 ## What it does
 

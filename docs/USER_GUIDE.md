@@ -65,5 +65,4 @@ from the status UI. Check_MK remains open-in-browser only.
 
 ## Privacy
 
-NagBar stores monitoring configuration locally. Passwords are stored in memory
-for the app session and in Keychain only when password saving is enabled.
+[How NagBar stores monitoring settings and passwords](Page/privacy.md)
