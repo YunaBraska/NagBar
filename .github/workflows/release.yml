@@ -69,49 +69,19 @@ jobs:
       - name: Build release
         run: ./script/build_and_run.sh --release-build
 
-      - name: Configure Signing
+      - name: Configure Developer ID signing
         id: signing
+        uses: YunaBraska/YunaBraska/.github/actions/apple-signing@c9e11b8aae78d255aa3982c3aff2bc11a234f433
         env:
-          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
-          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
-          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
-          MACOS_SIGNING_CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
-          MACOS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
-        run: |
-          set -eu
-          : "${MACOS_SIGNING_CERTIFICATE:?Required for a signed release}"
-          : "${MACOS_SIGNING_CERTIFICATE_PASSWORD:?Required for a signed release}"
-          : "${MACOS_NOTARY_KEY:?Required for a signed release}"
-          : "${MACOS_NOTARY_KEY_ID:?Required for a signed release}"
-          : "${MACOS_NOTARY_ISSUER_ID:?Required for a signed release}"
-
-          umask 077
-          credentials_dir=$(mktemp -d "$RUNNER_TEMP/nagbar-signing.XXXXXX")
-          trap 'rm -rf "$credentials_dir"' EXIT INT TERM
-          keychain_path="$RUNNER_TEMP/nagbar-signing.keychain-db"
-          keychain_password=$(uuidgen)
-          certificate_path="$credentials_dir/developer-id.p12"
-          notary_key_path="$credentials_dir/AuthKey.p8"
-
-          printf '%s' "$MACOS_SIGNING_CERTIFICATE" | base64 -D > "$certificate_path"
-          printf '%s' "$MACOS_NOTARY_KEY" > "$notary_key_path"
-          security create-keychain -p "$keychain_password" "$keychain_path"
-          security set-keychain-settings -lut 21600 "$keychain_path"
-          security unlock-keychain -p "$keychain_password" "$keychain_path"
-          security import "$certificate_path" -P "$MACOS_SIGNING_CERTIFICATE_PASSWORD" -T /usr/bin/codesign -t cert -f pkcs12 -k "$keychain_path"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain_path"
-          identity=$(security find-identity -v -p codesigning "$keychain_path" | sed -n 's/.*"\(Developer ID Application:.*\)"/\1/p' | sed -n '1p')
-          test -n "$identity"
-          xcrun notarytool store-credentials nagbar-notary --keychain "$keychain_path" \
-            --key "$notary_key_path" \
-            --key-id "$MACOS_NOTARY_KEY_ID" \
-            --issuer "$MACOS_NOTARY_ISSUER_ID"
-          {
-            printf 'keychain=%s\n' "$keychain_path"
-            printf 'identity=%s\n' "$identity"
-            printf 'notary_profile=nagbar-notary\n'
-          } >> "$GITHUB_OUTPUT"
-
+          CERTIFICATE: ${{ secrets.MACOS_SIGNING_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+          REQUIRE_NOTARY: 'true'
+          NOTARY_PROFILE: nagbar-notary
+          KEYCHAIN_21600: '21600'
+          PARTITIONS: 'apple-tool:,apple:,codesign:'
       - name: Sign and notarize Developer ID artifact
         env:
           MACOS_SIGNING_KEYCHAIN: ${{ steps.signing.outputs.keychain }}
@@ -168,9 +138,8 @@ jobs:
           draft: false
           prerelease: false
 
-      - name: Clean Signing Credentials
-        if: always()
-        run: |
-          set -eu
-          keychain="$RUNNER_TEMP/nagbar-signing.keychain-db"
-          if test -f "$keychain"; then security delete-keychain "$keychain"; fi
+      - name: Clean signing credentials
+        if: always() && steps.signing.outputs.keychain != ''
+        uses: YunaBraska/YunaBraska/.github/actions/apple-signing/cleanup@c9e11b8aae78d255aa3982c3aff2bc11a234f433
+        with:
+          keychain: ${{ steps.signing.outputs.keychain }}
