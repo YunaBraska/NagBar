@@ -80,7 +80,7 @@ jobs:
           NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
           REQUIRE_NOTARY: 'true'
           NOTARY_PROFILE: nagbar-notary
-          KEYCHAIN_21600: '21600'
+          KEYCHAIN_TIMEOUT: '21600'
           PARTITIONS: 'apple-tool:,apple:,codesign:'
       - name: Sign and notarize Developer ID artifact
         env:
