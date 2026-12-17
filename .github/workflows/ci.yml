@@ -34,7 +34,7 @@ jobs:
       - name: Check release helper paths
         run: |
           ./script/cicd/release_version.sh 2026.07.0010000
-          ./script/cicd/extract_changelog_release_notes.sh 2026.07.1820815 >/tmp/nagbar-release-notes.md
+          ./script/cicd/extract_changelog_release_notes.sh 2026.07.1820815 > "$RUNNER_TEMP/nagbar-release-notes.md"
 
       - name: Test
         run: ./script/build_and_run.sh --test
@@ -44,6 +44,11 @@ jobs:
 
       - name: Check public release credential diagnostics
         run: |
+          set -eu
+          if grep -E 'security (default-keychain|list-keychains)' .github/workflows/release.yml; then
+            echo 'Release signing must leave the user keychain settings alone.' >&2
+            exit 1
+          fi
           if ./script/cicd/sign_release.sh 2>signing.err; then
             echo 'Public signing unexpectedly succeeded without credentials.' >&2
             exit 1

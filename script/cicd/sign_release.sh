@@ -64,7 +64,7 @@ if [ ! -d "$APP_PATH" ]; then
   exit 1
 fi
 
-if ! security find-identity -v -p codesigning | grep -F "$IDENTITY" >/dev/null 2>&1; then
+if ! security find-identity -v -p codesigning ${MACOS_SIGNING_KEYCHAIN:+"$MACOS_SIGNING_KEYCHAIN"} | grep -F "$IDENTITY" >/dev/null 2>&1; then
   printf 'Developer ID identity not found in the local keychain: %s\n' "$IDENTITY" >&2
   printf 'Install a Developer ID Application certificate, or use the default local/private package path.\n' >&2
   exit 1
@@ -73,7 +73,7 @@ fi
 sign_target() {
   target=$1
   printf 'Signing: %s\n' "$target"
-  codesign --force --timestamp --options runtime --sign "$IDENTITY" "$target"
+  codesign --force ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --timestamp --options runtime --sign "$IDENTITY" "$target"
 }
 
 find "$APP_PATH/Contents" \

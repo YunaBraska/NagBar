@@ -56,7 +56,7 @@ Snapshot date: 2026-07-01.
 | Local fake first-run path | Done | Uses a loopback fake Icinga server through the normal Icinga stack; no app-side demo branch |
 | Status-item product entrypoint | Done | Status, About, Preferences, refresh, and quit are reachable from the menu bar entrypoint |
 | Local/private release path | Done | Ad-hoc signing, hardened runtime verification, packaging, checksum, and manifest are in place |
-| Public release path | Partial | Helper scripts exist; final evidence still requires real Developer ID signing and Apple notarization |
+| Public release path | Partial | The workflow uses a temporary signing keychain. Real Developer ID signing and Apple notarization still require release credentials. |
 
 ## Verification Commands
 

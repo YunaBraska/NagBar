@@ -93,6 +93,12 @@ Manual metadata helpers:
 
 GitHub releases should normally use `.github/workflows/release.yml`.
 
+The workflow imports the certificate and notary profile into a temporary
+keychain under `RUNNER_TEMP`. It passes `MACOS_SIGNING_KEYCHAIN` to both
+release helpers and deletes that keychain during cleanup. It does not switch
+the default keychain. When running the helpers by hand, leave the variable
+unset to use your usual keychain.
+
 ## Runtime Smoke
 
 Minimum manual verification after packaging:
